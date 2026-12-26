@@ -1,5 +1,6 @@
 import CodeEditor from "./editor"
 import { useState } from "react"
+import SJPP from 'sjpp-lang';
 
 const App = () => {
     const [code, setCode] = useState(``)
