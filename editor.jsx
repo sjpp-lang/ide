@@ -1,17 +1,13 @@
-import React, { useState } from 'react';
 import { Editor } from '@monaco-editor/react';
 
-const CodeEditor = ({ code = '', language = 'javascript', theme = 'vs-dark', onChange }) => {
-    const [value, setValue] = useState(code)
-
+const CodeEditor = ({ code = '', language = 'plaintext', theme = 'vs-dark', onChange }) => {
     const handleChange = (newCode) => {
-        setValue(newCode)
         if (onChange) onChange(newCode)
     }
 
     return (
         <Editor
-            value={value}
+            value={code}
             language={language}
             theme={theme}
             onChange={handleChange}
