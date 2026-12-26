@@ -2,7 +2,7 @@ import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import Editor from "./editor.jsx";
 
-const [code, setCode] = new State(``)
+const [code, setCode] = useState(``)
 const onChangeCode = (code) => {}
 
 createRoot(document.getElementById("root")).render(
