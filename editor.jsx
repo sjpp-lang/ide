@@ -87,9 +87,6 @@ const registerSjpp = (monaco) => {
     monaco.languages.register({ id: 'sjpp' })
     monaco.languages.setMonarchTokensProvider('sjpp', sjppLanguageDef)
     monaco.languages.setLanguageConfiguration('sjpp', sjppLanguageConfiguration)
-
-    const currentTheme = monaco.editor.getTheme()
-    monaco.editor.setTheme(currentTheme)
 }
 
 const CodeEditor = ({ code = '', language = 'sjpp', theme = 'vs-dark', onChange }) => {
