@@ -3,14 +3,24 @@ import { useState } from "react"
 
 const App = () => {
     const [code, setCode] = useState(``)
+    const [tab, setTab] = useState("code")
+    const [settings, setSettings] = useState({ enableConsole: true, customConsole: null })
 
     return (
         <div>
             <h1>SJP++ IDE</h1>
-            <CodeEditor
-                code={code}
-                onChange={setCode}
-            />
+            <button onClick={() => { setTab("code") }}>Code</button>
+            <button onClick={() => { setTab("settings") }}>Settings</button>
+            {(tab === "code") ? <div>
+                <CodeEditor
+                    code={code}
+                    onChange={setCode}
+                />
+                <button onClick={() => { SJPP.run(code, settings) }}>Run!</button>
+            </div> : (tab === "settings") ? <div>
+                <input type="checkbox" id="enableConsole" name="enableConsole" checked />enableConsole?
+                <button onClick={() => { setSettings({ enableConsole: document.getElementById("enableConsole").checked, customConsole: null }) }}>Save</button>
+            </div> : null}
         </div>
     )
 }
