@@ -3,7 +3,9 @@ import { createRoot } from "react-dom/client";
 import Editor from "./editor.jsx";
 
 const [code, setCode] = useState(``)
-const onChangeCode = (code) => {}
+const onChangeCode = (newcode) => {
+    setCode(newcode)
+}
 
 createRoot(document.getElementById("root")).render(
 	<StrictMode>
