@@ -6,7 +6,7 @@ const CodeEditor = ({ code = '', language = 'javascript', theme = 'vs-dark', onC
 
     const handleChange = (newCode) => {
         setValue(newCode)
-        if (onChange) onChange('code', newCode)
+        if (onChange) onChange(newCode)
     }
 
     return (
