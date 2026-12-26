@@ -1,6 +1,7 @@
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import Editor from "./editor.jsx";
+import "./index.css"
 
 const [code, setCode] = useState(``)
 const onChangeCode = (newcode) => {
