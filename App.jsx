@@ -19,7 +19,7 @@ const App = () => {
                 />
                 <button onClick={() => { SJPP.run(code, settings) }}>Run!</button>
             </div> : (tab === "settings") ? <div>
-                <input type="checkbox" id="enableConsole" name="enableConsole" checked />enableConsole?
+                <input type="checkbox" id="enableConsole" name="enableConsole" />enableConsole?
                 <button onClick={() => { setSettings({ enableConsole: document.getElementById("enableConsole").checked, customConsole: null }) }}>Save</button>
             </div> : null}
         </div>
