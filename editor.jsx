@@ -4,17 +4,15 @@ import SJPP from 'sjpp-lang';
 const syntax = SJPP.parser.syntax
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-const wordRule = (list) => new RegExp(`\\b(?:${list.map(esc).join("|")})\\b`)
+
 const unanchor = (re) => re.source.replace(/^\^/, "").replace(/\$$/, "")
 
-// notKeywords содержит и слова ("not"), и символ ("!") — слова в keywords, символ уйдёт в operator
+const wordRule = (list) => new RegExp(`\\b(?:${list.map(esc).join("|")})\\b`)
+
 const notWords = syntax.notKeywords.filter(k => /[A-Za-z]/.test(k))
 
-// ключевые слова импортов начинаются с # — им \b перед # не нужен, сам # несловесный
 const importRule = new RegExp(`(?:${[syntax.installTitle, syntax.importTitle].map(esc).join("|")})\\b`)
 
-// комментарии из syntax.comments: маркер ("// " и "# ") + всё до конца строки.
-// "# " требует пробел, поэтому "#import" и "#private" комментарием не подсветятся — как и в парсере
 const commentRule = new RegExp(`(?:${syntax.comments.map(esc).join("|")}).*$`)
 
 const typeWords = syntax.varCreatesSorted
@@ -36,7 +34,6 @@ const keywordWords = [
     syntax.caseKeyword,
     syntax.asTitle,
     syntax.fromTitle,
-    // в syntax.js нет (как и в токенизаторе) — зашито вручную с обеих сторон:
     "foreach", "try", "catch", "throw", "class", "new", "this", "true", "false"
 ]
 
@@ -59,9 +56,40 @@ const sjppLanguageDef = {
     }
 }
 
+const sjppLanguageConfiguration = {
+    comments: { lineComment: '//', blockComment: null },
+    brackets: [
+        ['{', '}'],
+        ['[', ']'],
+        ['(', ')']
+    ],
+    autoClosingPairs: [
+        { open: '"', close: '"' },
+        { open: "'", close: "'" },
+        { open: '{', close: '}' },
+        { open: '[', close: ']' },
+        { open: '(', close: ')' }
+    ],
+    surroundingPairs: [
+        { open: '"', close: '"' },
+        { open: "'", close: "'" },
+        { open: '{', close: '}' },
+        { open: '[', close: ']' },
+        { open: '(', close: ')' }
+    ],
+    indentationRules: {
+        increaseIndentPattern: new RegExp('\\{[^}]*$'),
+        decreaseIndentPattern: new RegExp('^\\s*\\}')
+    }
+}
+
 const registerSjpp = (monaco) => {
     monaco.languages.register({ id: 'sjpp' })
-    monaco.languages.setMonarchLanguage('sjpp', sjppLanguageDef)
+    monaco.languages.setMonarchTokensProvider('sjpp', sjppLanguageDef)
+    monaco.languages.setLanguageConfiguration('sjpp', sjppLanguageConfiguration)
+
+    const currentTheme = monaco.editor.getTheme()
+    monaco.editor.setTheme(currentTheme)
 }
 
 const CodeEditor = ({ code = '', language = 'sjpp', theme = 'vs-dark', onChange }) => {
