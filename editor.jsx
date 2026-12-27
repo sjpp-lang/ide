@@ -34,7 +34,7 @@ const keywordWords = [
     syntax.caseKeyword,
     syntax.asTitle,
     syntax.fromTitle,
-    ...Object.keys(syntax.keywordTypes)
+    ...Object.keys(syntax.keywordTypes ?? {})
 ]
 
 const sjppLanguageDef = {
