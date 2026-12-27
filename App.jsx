@@ -1,5 +1,5 @@
 import CodeEditor from "./editor"
-import { useState } from "react"
+import { useState, useRef, useEffect } from "react"
 import SJPP from 'sjpp-lang'
 
 const formatValue = (v) => {
@@ -27,6 +27,36 @@ const App = () => {
     const [output, setOutput] = useState([])
     const [running, setRunning] = useState(false)
 
+    const keysRef = useRef({ up: false, down: false, left: false, right: false })
+    const runningRef = useRef(false)
+
+    useEffect(() => { runningRef.current = running }, [running])
+
+    useEffect(() => {
+        const map = {
+            ArrowUp: "up", ArrowDown: "down",
+            ArrowLeft: "left", ArrowRight: "right"
+        }
+        const apply = (e, state) => {
+            const k = map[e.key]
+            if (k === undefined) return false
+            keysRef.current[k] = state
+            return true
+        }
+        const onDown = (e) => {
+            if (runningRef.current && apply(e, true)) e.preventDefault()
+        }
+        const onUp = (e) => {
+            if (apply(e, false)) e.preventDefault()
+        }
+        window.addEventListener("keydown", onDown)
+        window.addEventListener("keyup", onUp)
+        return () => {
+            window.removeEventListener("keydown", onDown)
+            window.removeEventListener("keyup", onUp)
+        }
+    }, [])
+
     const handleRun = async () => {
         const logs = []
         const customConsole = {
@@ -37,7 +67,7 @@ const App = () => {
         setOutput([])
         setRunning(true)
         try {
-            await SJPP.run(code, { ...settings, customConsole })
+            await SJPP.run(code, { ...settings, customConsole, keys: keysRef.current })
         } catch (e) {
             const msg = (e && e.message) ? e.message : String(e)
             const type = (e && e.type) ? `${e.type}: ` : "RunError: "
