@@ -12,8 +12,13 @@ const formatValue = (v) => {
     return String(v)
 }
 
-const line = (kind, args) =>
-    kind === "plain" ? args.map(formatValue).join(" ") : `${kind}: ${args.map(formatValue).join(" ")}`
+const line = (kind, args) => ({ kind, text: args.map(formatValue).join(" ") })
+
+const lineColor = (kind) => {
+    if (kind === "error") return "#ff0000"
+    if (kind === "warn") return "#ffff00"
+    return undefined
+}
 
 const App = () => {
     const [code, setCode] = useState(``)
@@ -36,7 +41,7 @@ const App = () => {
         } catch (e) {
             const msg = (e && e.message) ? e.message : String(e)
             const type = (e && e.type) ? `${e.type}: ` : "RunError: "
-            logs.push("error: " + type + msg)
+            logs.push({ kind: "error", text: type + msg })
         }
         setRunning(false)
         setOutput(logs)
@@ -76,7 +81,11 @@ const App = () => {
                 <button onClick={() => { setTab("code") }}>Back</button>
             </div> : (tab === "console") ? <div>
                 <pre style={{ whiteSpace: "pre-wrap", fontFamily: "monospace" }}>
-                    {output.length > 0 ? output.join("\n") : "Console is empty. Run some code!"}
+                    {output.length > 0
+                        ? output.map((l, i) => (
+                            <span key={i} style={{ color: lineColor(l.kind), display: "block" }}>{l.text}</span>
+                          ))
+                        : "Console is empty. Run some code!"}
                 </pre>
                 <button onClick={() => setOutput([])}>Clear</button>
                 <button onClick={handleRun} disabled={running}>{running ? "Running..." : "Run again"}</button>
