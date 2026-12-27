@@ -2,17 +2,44 @@ import CodeEditor from "./editor"
 import { useState } from "react"
 import SJPP from 'sjpp-lang'
 
+const formatValue = (v) => {
+    if (v !== null && typeof v === "object" && v.__sjpp === true) {
+        if (Array.isArray(v.value)) return "[" + v.value.map(formatValue).join(", ") + "]"
+        if (v.value !== null && typeof v.value === "object") return JSON.stringify(v.value)
+        return String(v.value)
+    }
+    if (Array.isArray(v)) return "[" + v.map(formatValue).join(", ") + "]"
+    return String(v)
+}
+
+const line = (kind, args) =>
+    kind === "plain" ? args.map(formatValue).join(" ") : `${kind}: ${args.map(formatValue).join(" ")}`
+
 const App = () => {
     const [code, setCode] = useState(``)
     const [tab, setTab] = useState("code")
     const [settings, setSettings] = useState({ enableConsole: true, enableScene: true, customConsole: null })
+    const [output, setOutput] = useState([])
+    const [running, setRunning] = useState(false)
 
     const handleRun = async () => {
-        try {
-            await SJPP.run(code, settings)
-        } catch (e) {
-            console.error("RunError:", e)
+        const logs = []
+        const customConsole = {
+            log: (...args) => logs.push(line("plain", args)),
+            warn: (...args) => logs.push(line("warn", args)),
+            error: (...args) => logs.push(line("error", args))
         }
+        setOutput([])
+        setRunning(true)
+        try {
+            await SJPP.run(code, { ...settings, customConsole })
+        } catch (e) {
+            const msg = (e && e.message) ? e.message : String(e)
+            const type = (e && e.type) ? `${e.type}: ` : "RunError: "
+            logs.push("error: " + type + msg)
+        }
+        setRunning(false)
+        setOutput(logs)
     }
 
     return (
@@ -26,7 +53,7 @@ const App = () => {
                     code={code}
                     onChange={setCode}
                 />
-                <button onClick={handleRun}>Run!</button>
+                <button onClick={handleRun} disabled={running}>{running ? "Running..." : "Run!"}</button>
             </div> : (tab === "settings") ? <div>
                 <label>
                     <input
@@ -47,7 +74,14 @@ const App = () => {
                 </label>
                 <br />
                 <button onClick={() => { setTab("code") }}>Back</button>
-            </div> : (tab === "console") ? <div></div> : null}
+            </div> : (tab === "console") ? <div>
+                <pre style={{ whiteSpace: "pre-wrap", fontFamily: "monospace" }}>
+                    {output.length > 0 ? output.join("\n") : "Console is empty. Run some code!"}
+                </pre>
+                <button onClick={() => setOutput([])}>Clear</button>
+                <button onClick={handleRun} disabled={running}>{running ? "Running..." : "Run again"}</button>
+                <button onClick={() => { setTab("code") }}>Back</button>
+            </div> : null}
         </div>
     )
 }
