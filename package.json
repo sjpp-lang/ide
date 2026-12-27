@@ -3,7 +3,7 @@
     "@monaco-editor/react": "^4.7.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sjpp-lang": "^0.3.4-beta.5"
+    "sjpp-lang": "^0.3.4"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
